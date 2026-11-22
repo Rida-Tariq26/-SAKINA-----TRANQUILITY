@@ -433,6 +433,52 @@ def get_mood_logs_since(user_id: str, since_iso: str) -> list[dict]:
     return result
 
 
+def get_mood_log(entry_id: int, user_id: str) -> Optional[dict]:
+    """Retrieve a single mood log by entry_id and user_id (decrypted note)."""
+    user_id = user_id or "default_user"
+    if is_supabase_configured():
+        client = get_supabase_client()
+        if client:
+            res = client.table("mood_logs").select("*").eq("id", entry_id).eq("user_id", user_id).limit(1).execute()
+            if res.data:
+                row = res.data[0]
+                row["note"] = decrypt_field(row.get("note", ""))
+                return row
+            return None
+
+    conn = get_db()
+    row = conn.execute(
+        "SELECT * FROM mood_logs WHERE id = ? AND user_id = ?",
+        (entry_id, user_id)
+    ).fetchone()
+    conn.close()
+    if not row:
+        return None
+    d = dict(row)
+    d["note"] = decrypt_field(d.get("note", ""))
+    return d
+
+
+def delete_mood_log(entry_id: int, user_id: str) -> bool:
+    """Delete a mood entry belonging to user_id."""
+    user_id = user_id or "default_user"
+    if is_supabase_configured():
+        client = get_supabase_client()
+        if client:
+            res = client.table("mood_logs").delete().eq("id", entry_id).eq("user_id", user_id).execute()
+            return len(res.data) > 0 if res.data else False
+
+    conn = get_db()
+    cursor = conn.execute(
+        "DELETE FROM mood_logs WHERE id = ? AND user_id = ?",
+        (entry_id, user_id)
+    )
+    conn.commit()
+    deleted = cursor.rowcount > 0
+    conn.close()
+    return deleted
+
+
 # ─────────────────────────────────────────────
 # JOURNAL OPERATIONS (With Field-Level Encryption)
 # ─────────────────────────────────────────────

@@ -18,6 +18,8 @@ from database import (
     get_recent_mood_logs as db_get_recent_mood_logs,
     get_all_mood_logs as db_get_all_mood_logs,
     get_mood_logs_since as db_get_mood_logs_since,
+    get_mood_log as db_get_mood_log,
+    delete_mood_log as db_delete_mood_log,
 )
 
 load_dotenv()
@@ -56,6 +58,43 @@ def _load_log(user_id: str = "default_user") -> list:
 
 def _save_log(log: list) -> None:
     pass
+
+
+def sync_delete_from_json(entry_timestamp: str = "", state: str = "") -> None:
+    """Keep legacy mood_log.json MCP file in sync if it contains matching entries."""
+    try:
+        if os.path.exists(MOOD_LOG_FILE):
+            with open(MOOD_LOG_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data:
+                new_data = [
+                    item for item in data
+                    if not (
+                        (entry_timestamp and item.get("timestamp") == entry_timestamp)
+                        or (not entry_timestamp and state and item.get("state") == state)
+                    )
+                ]
+                if len(new_data) != len(data):
+                    with open(MOOD_LOG_FILE, "w", encoding="utf-8") as f:
+                        json.dump(new_data, f, indent=2)
+    except Exception:
+        pass
+
+
+def delete_mood_entry(entry_id: int, user_id: str = "default_user") -> bool:
+    """Deletes a single mood log by ID scoped to user_id, and keeps mood_log.json in sync."""
+    user_id = (user_id or "default_user").strip()
+    existing = db_get_mood_log(entry_id=entry_id, user_id=user_id)
+    if not existing:
+        return False
+
+    deleted = db_delete_mood_log(entry_id=entry_id, user_id=user_id)
+    if deleted:
+        sync_delete_from_json(
+            entry_timestamp=existing.get("timestamp", ""),
+            state=existing.get("state", ""),
+        )
+    return deleted
 
 
 # ─────────────────────────────────────────────

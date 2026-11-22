@@ -62,7 +62,7 @@ from dhikr import (
     get_practice_personalizations,
     get_ai_commentary,
 )
-from mood_tracker import log_and_synthesize, get_dashboard, analyze_trends, TREND_COMMENTARY_PROMPT
+from mood_tracker import log_and_synthesize, get_dashboard, analyze_trends, TREND_COMMENTARY_PROMPT, delete_mood_entry
 from model_config import (
     DEFAULT_PRIMARY_MODEL,
     DEFAULT_AUXILIARY_MODEL,
@@ -1017,6 +1017,33 @@ async def get_mood_endpoint(
             "commentary": "Taking time to notice your patterns is a meaningful step toward balance and clarity. Keep checking in with yourself as you navigate each day.",
             "recent_entries": get_recent_mood_logs(user_id=user_id, limit=7),
         }
+
+
+@app.delete("/api/mood/{entry_id}")
+async def delete_mood_endpoint(
+    entry_id: int,
+    request: Request,
+    authorization: Optional[str] = Header(None),
+    x_user_id: Optional[str] = Header(None, alias="X-User-Id"),
+    x_guest_id: Optional[str] = Header(None, alias="X-Guest-Id"),
+):
+    try:
+        user_id = resolve_request_user(request, authorization=authorization, x_user_id=x_user_id, x_guest_id=x_guest_id, require_auth=False)
+        deleted = delete_mood_entry(entry_id=entry_id, user_id=user_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Mood entry not found")
+
+        # Invalidate cached commentary so subsequent get_mood call recalculates fresh
+        for k in list(mood_commentary_cache.keys()):
+            if k.startswith(f"{user_id}:"):
+                mood_commentary_cache.pop(k, None)
+
+        return {"status": "deleted", "id": entry_id}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error deleting mood entry: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # ─────────────────────────────────────────────

@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from database import (
     init_db, upsert_user, get_user,
     add_mood_log, get_recent_mood_logs, get_all_mood_logs,
+    get_mood_log, delete_mood_log,
     add_journal_entry, get_journal_entries, get_journal_entry,
     update_journal_entry, delete_journal_entry,
     export_user_data, delete_user_data,
@@ -320,6 +321,48 @@ class TestFastAPIFlowDataIsolation:
                 headers={"X-User-Id": "test_user_bob"},
             )
             assert del_res.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_mood_deletion_endpoint_isolation(self):
+        from httpx import AsyncClient, ASGITransport
+
+        user_a = "test_user_alice"
+        user_b = "test_user_bob"
+
+        entry_a = add_mood_log(user_id=user_a, state="anxiety", intensity=7, note="Alice private stress")
+        entry_a_id = entry_a["id"]
+
+        entry_b = add_mood_log(user_id=user_b, state="calm", intensity=3, note="Bob calm")
+        entry_b_id = entry_b["id"]
+
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # Bob attempts to delete Alice's mood entry — must return 404
+            del_bob_attempt = await client.delete(
+                f"/api/mood/{entry_a_id}",
+                headers={"X-User-Id": user_b},
+            )
+            assert del_bob_attempt.status_code == 404
+
+            # Non-existent entry returns 404
+            del_404 = await client.delete(
+                "/api/mood/999999",
+                headers={"X-User-Id": user_a},
+            )
+            assert del_404.status_code == 404
+
+            # Alice deletes her own mood entry — succeeds
+            del_alice = await client.delete(
+                f"/api/mood/{entry_a_id}",
+                headers={"X-User-Id": user_a},
+            )
+            assert del_alice.status_code == 200
+            assert del_alice.json() == {"status": "deleted", "id": entry_a_id}
+
+            # Verify it's gone from Alice's history
+            assert get_mood_log(entry_a_id, user_a) is None
+            # Verify Bob's entry is unaffected
+            assert get_mood_log(entry_b_id, user_b) is not None
 
     @pytest.mark.asyncio
     async def test_mood_and_commentary_cache_isolation(self):

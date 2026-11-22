@@ -4,14 +4,9 @@ import { apiFetch } from "./apiKeyHelper";
 
 // ─────────────────────────────────────────────
 // MOOD TAB
-// Third standalone Sakina module — logs emotional
+// Standalone Sakina module — logs emotional
 // states over time and surfaces AI-synthesized
 // trend commentary from the /api/mood backend.
-//
-// Expects the same `tokens` object and `SakinaLogo`
-// component already defined in App.jsx. Drop this
-// component into App.jsx (or import it) and render
-// it as a third nav item alongside ChatTab/DhikrTab.
 // ─────────────────────────────────────────────
 
 const MOOD_EMOTIONS = [
@@ -24,6 +19,46 @@ const SIGNAL_COPY = {
     improving: { label: "Trending lighter", icon: "↗" },
     escalating: { label: "Trending heavier", icon: "↘" },
     stable: { label: "Holding steady", icon: "→" },
+};
+
+const MoodTrendChart = ({ entries, t }) => {
+    if (!entries || entries.length < 2) return null;
+    const data = entries.slice(-14);
+    const width = 320;
+    const height = 66;
+    const padding = 12;
+
+    const points = data.map((entry, index) => {
+        const x = padding + (index / (data.length - 1)) * (width - 2 * padding);
+        const y = height - padding - ((entry.intensity - 1) / 9) * (height - 2 * padding);
+        return { x, y, ...entry };
+    });
+
+    const pathD = points.reduce((acc, pt, i) => `${acc} ${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`, "");
+    const areaD = `${pathD} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`;
+
+    return (
+        <div style={{ marginTop: "0.7rem", width: "100%" }}>
+            <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "66px", overflow: "visible" }}>
+                <defs>
+                    <linearGradient id="moodTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={t.glow} stopOpacity="0.28" />
+                        <stop offset="100%" stopColor={t.glow} stopOpacity="0.0" />
+                    </linearGradient>
+                </defs>
+                <path d={areaD} fill="url(#moodTrendGrad)" />
+                <path d={pathD} fill="none" stroke={t.gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                {points.map((pt, i) => (
+                    <circle key={i} cx={pt.x} cy={pt.y} r="3.5" fill={t.bgBase} stroke={t.gold} strokeWidth="1.5" />
+                ))}
+            </svg>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.68rem", color: t.textMuted, marginTop: "4px" }}>
+                <span>{data[0]?.timestamp?.slice(5, 10)}</span>
+                <span>Intensity Flow ({data.length} check-ins)</span>
+                <span>{data[data.length - 1]?.timestamp?.slice(5, 10)}</span>
+            </div>
+        </div>
+    );
 };
 
 const MoodTab = ({ isDark, tokensRef }) => {
@@ -55,6 +90,12 @@ const MoodTab = ({ isDark, tokensRef }) => {
     const [dashboardLoading, setDashboardLoading] = useState(false);
     const [justLogged, setJustLogged] = useState(false);
 
+    // Deletion states
+    const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
+    const [deleteError, setDeleteError] = useState("");
+    const [actionMessage, setActionMessage] = useState("");
+
     const labelStyle = {
         fontSize: "0.68rem",
         letterSpacing: "0.14em",
@@ -62,6 +103,28 @@ const MoodTab = ({ isDark, tokensRef }) => {
         color: t.textMuted,
         marginBottom: "1rem",
         display: "block",
+    };
+
+    const fetchDashboard = (currentMode = mode, showSpinner = false) => {
+        if (showSpinner) setDashboardLoading(true);
+        return apiFetch(`/api/mood?mode=${currentMode}`)
+            .then((res) => res.json())
+            .then((data) => {
+                setDashboard(data);
+                return data;
+            })
+            .catch(() => {
+                if (!dashboard) {
+                    setDashboard({
+                        trends: { has_data: false },
+                        commentary: "Once you start logging how you feel, patterns and reflections will appear here.",
+                        recent_entries: [],
+                    });
+                }
+            })
+            .finally(() => {
+                if (showSpinner) setDashboardLoading(false);
+            });
     };
 
     useEffect(() => {
@@ -114,11 +177,66 @@ const MoodTab = ({ isDark, tokensRef }) => {
         }
     };
 
+    const handleDeleteEntry = async (entryId) => {
+        if (!entryId || deletingId) return;
+        setDeletingId(entryId);
+        setDeleteError("");
+        try {
+            const res = await apiFetch(`/api/mood/${entryId}`, {
+                method: "DELETE",
+            });
+            if (!res.ok) {
+                throw new Error(`Deletion failed with status ${res.status}`);
+            }
+            setDeleteConfirmId(null);
+            setActionMessage("Check-in removed.");
+            setTimeout(() => setActionMessage(""), 2400);
+
+            // Fetch fresh dashboard data to immediately update trend calculations, recent entries, and AI reflection
+            await fetchDashboard(mode, false);
+        } catch (err) {
+            setDeleteError("Could not remove check-in. Please try again.");
+            setTimeout(() => setDeleteError(""), 3500);
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     const trends = dashboard?.trends;
     const signal = trends?.overall_signal ? SIGNAL_COPY[trends.overall_signal] : null;
 
     return (
         <div style={{ padding: "clamp(1rem, 3vw, 2.2rem) clamp(0.9rem, 3vw, 2rem) 2.6rem", overflowY: "auto", height: "100%", animation: "fadeUp 0.5s ease forwards" }}>
+
+            {/* Notification messages */}
+            {actionMessage && (
+                <div style={{
+                    background: `${t.glow}18`,
+                    border: `1px solid ${t.borderGlow}`,
+                    borderRadius: "10px",
+                    padding: "9px 16px",
+                    marginBottom: "1.2rem",
+                    fontSize: "0.8rem",
+                    color: t.gold,
+                    animation: "fadeIn 0.25s ease",
+                }}>
+                    {actionMessage}
+                </div>
+            )}
+            {deleteError && (
+                <div style={{
+                    background: "rgba(196, 132, 90, 0.12)",
+                    border: `1px solid ${t.borderGlow}`,
+                    borderRadius: "10px",
+                    padding: "9px 16px",
+                    marginBottom: "1.2rem",
+                    fontSize: "0.8rem",
+                    color: t.textPrimary,
+                    animation: "fadeIn 0.25s ease",
+                }}>
+                    {deleteError}
+                </div>
+            )}
 
             {/* Mode switch */}
             <div style={{ display: "flex", gap: "0.6rem", marginBottom: "1.8rem", flexWrap: "wrap" }}>
@@ -263,37 +381,48 @@ const MoodTab = ({ isDark, tokensRef }) => {
                 </div>
             ) : (
                 <>
-                    {/* Signal summary row */}
+                    {/* Signal summary row & Intensity Flow Chart */}
                     {trends && !trends.insufficient_for_trend && (
-                        <div style={{ display: "flex", gap: "0.8rem", marginBottom: "1.4rem", flexWrap: "wrap" }}>
-                            {signal && (
+                        <div style={{ marginBottom: "1.6rem" }}>
+                            <div style={{ display: "flex", gap: "0.8rem", marginBottom: "0.8rem", flexWrap: "wrap" }}>
+                                {signal && (
+                                    <div className="glass-card" style={{
+                                        borderRadius: "12px", padding: "1rem 1.2rem", flex: "1 1 130px", minWidth: 0,
+                                        display: "flex", alignItems: "center", gap: "10px",
+                                    }}>
+                                        <span style={{ fontSize: "1.1rem", color: t.gold }}>{signal.icon}</span>
+                                        <div>
+                                            <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500 }}>{signal.label}</div>
+                                            <div style={{ fontSize: "0.7rem", color: t.textMuted }}>last {trends.window_days} days</div>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="glass-card" style={{
                                     borderRadius: "12px", padding: "1rem 1.2rem", flex: "1 1 130px", minWidth: 0,
-                                    display: "flex", alignItems: "center", gap: "10px",
                                 }}>
-                                    <span style={{ fontSize: "1.1rem", color: t.gold }}>{signal.icon}</span>
-                                    <div>
-                                        <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500 }}>{signal.label}</div>
-                                        <div style={{ fontSize: "0.7rem", color: t.textMuted }}>last {trends.window_days} days</div>
+                                    <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500, textTransform: "capitalize" }}>
+                                        {trends.dominant_state}
                                     </div>
+                                    <div style={{ fontSize: "0.7rem", color: t.textMuted }}>most frequent state</div>
                                 </div>
-                            )}
-                            <div className="glass-card" style={{
-                                borderRadius: "12px", padding: "1rem 1.2rem", flex: "1 1 130px", minWidth: 0,
-                            }}>
-                                <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500, textTransform: "capitalize" }}>
-                                    {trends.dominant_state}
-                                </div>
-                                <div style={{ fontSize: "0.7rem", color: t.textMuted }}>most frequent state</div>
+                                {trends.logging_streak_days > 0 && (
+                                    <div className="glass-card" style={{
+                                        borderRadius: "12px", padding: "1rem 1.2rem", flex: "1 1 130px", minWidth: 0,
+                                    }}>
+                                        <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500 }}>
+                                            {trends.logging_streak_days} day{trends.logging_streak_days === 1 ? "" : "s"}
+                                        </div>
+                                        <div style={{ fontSize: "0.7rem", color: t.textMuted }}>logging streak</div>
+                                    </div>
+                                )}
                             </div>
-                            {trends.logging_streak_days > 0 && (
-                                <div className="glass-card" style={{
-                                    borderRadius: "12px", padding: "1rem 1.2rem", flex: "1 1 130px", minWidth: 0,
-                                }}>
-                                    <div style={{ fontSize: "0.85rem", color: t.textPrimary, fontWeight: 500 }}>
-                                        {trends.logging_streak_days} day{trends.logging_streak_days === 1 ? "" : "s"}
-                                    </div>
-                                    <div style={{ fontSize: "0.7rem", color: t.textMuted }}>logging streak</div>
+
+                            {dashboard?.recent_entries?.length >= 2 && (
+                                <div className="glass-card" style={{ borderRadius: "12px", padding: "1rem 1.25rem" }}>
+                                    <span style={{ fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase", color: t.textMuted, display: "block" }}>
+                                        Intensity Trajectory
+                                    </span>
+                                    <MoodTrendChart entries={dashboard.recent_entries} t={t} />
                                 </div>
                             )}
                         </div>
@@ -312,44 +441,140 @@ const MoodTab = ({ isDark, tokensRef }) => {
                         <div>
                             <span style={labelStyle}>Recent check-ins</span>
                             <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                                {[...dashboard.recent_entries].reverse().map((entry, i) => (
-                                    <div key={i} style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "space-between",
-                                        flexWrap: "wrap",
-                                        gap: "8px",
-                                        background: t.glass,
-                                        backdropFilter: "blur(12px)",
-                                        WebkitBackdropFilter: "blur(12px)",
-                                        border: `1px solid ${t.border}`,
-                                        borderRadius: "10px",
-                                        padding: "10px 14px",
-                                    }}>
-                                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: "1 1 160px", minWidth: 0 }}>
-                                            <span style={{ fontSize: "0.82rem", color: t.textPrimary, textTransform: "capitalize", fontWeight: 500, flexShrink: 0 }}>
-                                                {entry.state}
-                                            </span>
-                                            {entry.note && (
-                                                <span style={{ fontSize: "0.74rem", color: t.textMuted, overflowWrap: "anywhere", wordBreak: "break-word" }}>— {entry.note}</span>
+                                {[...dashboard.recent_entries].reverse().map((entry, i) => {
+                                    const entryId = entry.id;
+                                    const isConfirming = deleteConfirmId === entryId;
+                                    const isDeleting = deletingId === entryId;
+
+                                    return (
+                                        <div key={entryId || i} style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
+                                            flexWrap: "wrap",
+                                            gap: "8px",
+                                            background: t.glass,
+                                            backdropFilter: "blur(12px)",
+                                            WebkitBackdropFilter: "blur(12px)",
+                                            border: `1px solid ${isConfirming ? t.borderGlow : t.border}`,
+                                            borderRadius: "10px",
+                                            padding: "10px 14px",
+                                            transition: "border-color 0.2s ease",
+                                        }}>
+                                            {isConfirming ? (
+                                                <div style={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "space-between",
+                                                    width: "100%",
+                                                    gap: "8px",
+                                                    flexWrap: "wrap",
+                                                }}>
+                                                    <span style={{ fontSize: "0.78rem", color: t.textPrimary }}>
+                                                        Delete check-in for <strong style={{ textTransform: "capitalize" }}>{entry.state}</strong>?
+                                                    </span>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                                        <button
+                                                            onClick={() => handleDeleteEntry(entryId)}
+                                                            disabled={isDeleting}
+                                                            style={{
+                                                                background: `${t.glow}20`,
+                                                                border: `1px solid ${t.borderGlow}`,
+                                                                borderRadius: "7px",
+                                                                padding: "4px 12px",
+                                                                fontSize: "0.74rem",
+                                                                color: t.gold,
+                                                                cursor: isDeleting ? "default" : "pointer",
+                                                                fontWeight: 500,
+                                                                transition: "all 0.18s ease",
+                                                            }}
+                                                            onMouseEnter={e => { if (!isDeleting) e.currentTarget.style.background = `${t.glow}36`; }}
+                                                            onMouseLeave={e => { if (!isDeleting) e.currentTarget.style.background = `${t.glow}20`; }}
+                                                        >
+                                                            {isDeleting ? "Deleting…" : "Yes, delete"}
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setDeleteConfirmId(null)}
+                                                            disabled={isDeleting}
+                                                            style={{
+                                                                background: "transparent",
+                                                                border: `1px solid ${t.border}`,
+                                                                borderRadius: "7px",
+                                                                padding: "4px 10px",
+                                                                fontSize: "0.74rem",
+                                                                color: t.textMuted,
+                                                                cursor: isDeleting ? "default" : "pointer",
+                                                                transition: "all 0.18s ease",
+                                                            }}
+                                                            onMouseEnter={e => { e.currentTarget.style.color = t.textPrimary; }}
+                                                            onMouseLeave={e => { e.currentTarget.style.color = t.textMuted; }}
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: "1 1 160px", minWidth: 0 }}>
+                                                        <span style={{ fontSize: "0.82rem", color: t.textPrimary, textTransform: "capitalize", fontWeight: 500, flexShrink: 0 }}>
+                                                            {entry.state}
+                                                        </span>
+                                                        {entry.note && (
+                                                            <span style={{ fontSize: "0.74rem", color: t.textMuted, overflowWrap: "anywhere", wordBreak: "break-word" }}>— {entry.note}</span>
+                                                        )}
+                                                    </div>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0, marginLeft: "auto" }}>
+                                                        <span style={{ fontSize: "0.72rem", color: t.textMuted }}>
+                                                            {entry.timestamp?.slice(0, 10)}
+                                                        </span>
+                                                        <span style={{
+                                                            fontSize: "0.7rem",
+                                                            color: t.gold,
+                                                            background: `${t.glow}14`,
+                                                            borderRadius: "10px",
+                                                            padding: "2px 9px",
+                                                        }}>
+                                                            {entry.intensity}/10
+                                                        </span>
+                                                        <button
+                                                            onClick={() => setDeleteConfirmId(entryId)}
+                                                            title="Delete check-in"
+                                                            aria-label="Delete check-in"
+                                                            style={{
+                                                                background: "transparent",
+                                                                border: "none",
+                                                                cursor: "pointer",
+                                                                padding: "4px 5px",
+                                                                display: "inline-flex",
+                                                                alignItems: "center",
+                                                                justifyContent: "center",
+                                                                color: t.textMuted,
+                                                                borderRadius: "6px",
+                                                                transition: "all 0.18s ease",
+                                                                opacity: 0.65,
+                                                            }}
+                                                            onMouseEnter={e => {
+                                                                e.currentTarget.style.color = t.gold;
+                                                                e.currentTarget.style.background = `${t.glow}14`;
+                                                                e.currentTarget.style.opacity = "1";
+                                                            }}
+                                                            onMouseLeave={e => {
+                                                                e.currentTarget.style.color = t.textMuted;
+                                                                e.currentTarget.style.background = "transparent";
+                                                                e.currentTarget.style.opacity = "0.65";
+                                                            }}
+                                                        >
+                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                                <polyline points="3 6 5 6 21 6" />
+                                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </>
                                             )}
                                         </div>
-                                        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0, marginLeft: "auto" }}>
-                                            <span style={{ fontSize: "0.72rem", color: t.textMuted }}>
-                                                {entry.timestamp?.slice(0, 10)}
-                                            </span>
-                                            <span style={{
-                                                fontSize: "0.7rem",
-                                                color: t.gold,
-                                                background: `${t.glow}14`,
-                                                borderRadius: "10px",
-                                                padding: "2px 9px",
-                                            }}>
-                                                {entry.intensity}/10
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     )}
