@@ -66,7 +66,7 @@ Modern Muslims experiencing anxiety, grief, burnout, and emotional stress freque
 
 Sakina unifies these complementary paradigms. Drawing upon traditional scholars (*Al-Ghazali, Ibn al-Qayyim, Abu Zayd al-Balkhi*) and modern clinical frameworks (*Cognitive Behavioral Therapy, Acceptance & Commitment Therapy, Neuroscience, Polyvagal Theory*), Sakina delivers personalized emotional reflection, grounding exercises, and mood tracking within a secure, empathetic environment.
 
-> *Built as a capstone for the **Kaggle x Google 5-Day AI Agents Intensive**, powered by the **Google Agent Development Kit (ADK)**, **FastMCP**, and **Google Gemini 3.5 Flash & 3.5 Flash-Lite**.*
+> *Built as a project for the **STEMINAR 2026**, powered by the **Google Agent Development Kit (ADK)**, **FastMCP**, and **Google Gemini 3.5 Flash & 3.5 Flash-Lite**.*
 
 ---
 
@@ -565,10 +565,10 @@ Sakina is currently deployed on **Render** (`render.yaml`) across a unified Pyth
 
 This project is licensed under the **MIT License**.
 
-- Built with efforts for the **Kaggle x Google 5-Day AI Agents Intensive Course**.
+- Built with efforts for the **STEMINAR 2026**.
 - Powered by **Google Gemini 3.5 Flash**, **Gemini 3.5 Flash-Lite**, and **Google Agent Development Kit (ADK)**.
 - Gratitude to classical Islamic scholars and contemporary clinical researchers whose work bridges mind, heart, and spirit.
 
 ---
 
-*Made with intention. May it bring you tranquility (سكينة).*
+*Made with intention. May it bring you tranquility .*
