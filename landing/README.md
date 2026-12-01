@@ -20,7 +20,7 @@ This directory contains the standalone, crawlable, SEO-optimized public landing 
    - Responsive layout with accessible navigation and min 44px tap targets.
 4. **Responsible Health & Safety Boundaries**:
    - Prominent medical & therapy disclaimer.
-   - Immediate crisis helpline information (US 988, UK 111 / 116 123, Canada 988, International findahelpline.com).
+   - Immediate crisis helpline information (US 988, UK 111 / 116 123, Canada 988, Pakistan 0311-7786264 / 0800-69457, UAE 800-4673, International findahelpline.com).
    - Clarification of supportive wellness role vs. licensed psychiatric/clinical therapy.
 
 ---

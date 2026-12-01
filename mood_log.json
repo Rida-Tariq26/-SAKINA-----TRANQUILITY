@@ -1,1 +1,458 @@
-[]
+[
+  {
+    "timestamp": "2026-11-01T04:25:03+00:00",
+    "state": "calm",
+    "intensity": 4,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-01T09:41:14+00:00",
+    "state": "restlessness",
+    "intensity": 5,
+    "note": "Could not settle into deep focus all morning."
+  },
+  {
+    "timestamp": "2026-11-02T05:09:28+00:00",
+    "state": "anxiety",
+    "intensity": 6,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-02T12:05:08+00:00",
+    "state": "restlessness",
+    "intensity": 5,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-02T14:22:01+00:00",
+    "state": "calm",
+    "intensity": 4,
+    "note": "Quiet morning tea before anyone else was awake."
+  },
+  {
+    "timestamp": "2026-11-03T07:00:59+00:00",
+    "state": "calm",
+    "intensity": 2,
+    "note": "Fajr prayer and ten minutes of stillness set a gentle tone."
+  },
+  {
+    "timestamp": "2026-11-04T04:40:21+00:00",
+    "state": "anxiety",
+    "intensity": 6,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-04T10:11:19+00:00",
+    "state": "gratitude",
+    "intensity": 4,
+    "note": "Grateful for a long, reassuring phone call with Ammi."
+  },
+  {
+    "timestamp": "2026-11-05T05:26:19+00:00",
+    "state": "restlessness",
+    "intensity": 6,
+    "note": "Fidgety energy after skipping my afternoon walk."
+  },
+  {
+    "timestamp": "2026-11-05T17:55:26+00:00",
+    "state": "overwhelmed",
+    "intensity": 7,
+    "note": "Everything piled up at once\u2014work tasks, errands, and family calls."
+  },
+  {
+    "timestamp": "2026-11-06T07:28:10+00:00",
+    "state": "contentment",
+    "intensity": 3,
+    "note": "Nothing dramatic happened today, and that felt like a blessing."
+  },
+  {
+    "timestamp": "2026-11-06T12:51:11+00:00",
+    "state": "hope",
+    "intensity": 4,
+    "note": "Finally see a clear path through the rest of the semester."
+  },
+  {
+    "timestamp": "2026-11-07T07:54:09+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-07T17:31:37+00:00",
+    "state": "gratitude",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-08T04:44:07+00:00",
+    "state": "restlessness",
+    "intensity": 6,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-08T13:09:55+00:00",
+    "state": "anxiety",
+    "intensity": 7,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-09T07:13:30+00:00",
+    "state": "overwhelmed",
+    "intensity": 7,
+    "note": "Staring at my to-do list and not sure where to start."
+  },
+  {
+    "timestamp": "2026-11-09T10:50:33+00:00",
+    "state": "anxiety",
+    "intensity": 7,
+    "note": "Too many tabs open in my head before tomorrow's deadline."
+  },
+  {
+    "timestamp": "2026-11-09T16:25:33+00:00",
+    "state": "guilt",
+    "intensity": 6,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-10T06:03:07+00:00",
+    "state": "anxiety",
+    "intensity": 8,
+    "note": "Tight chest after checking my inbox, trying to breathe through it."
+  },
+  {
+    "timestamp": "2026-11-10T11:56:44+00:00",
+    "state": "restlessness",
+    "intensity": 7,
+    "note": "Tossing thoughts around even though I am tired."
+  },
+  {
+    "timestamp": "2026-11-11T06:22:50+00:00",
+    "state": "overwhelmed",
+    "intensity": 9,
+    "note": "Back-to-back responsibilities left zero breathing room today."
+  },
+  {
+    "timestamp": "2026-11-11T12:10:54+00:00",
+    "state": "anxiety",
+    "intensity": 8,
+    "note": "Worried about falling behind on readings this week."
+  },
+  {
+    "timestamp": "2026-11-11T16:12:48+00:00",
+    "state": "loneliness",
+    "intensity": 7,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-12T05:28:41+00:00",
+    "state": "anxiety",
+    "intensity": 7,
+    "note": "Felt a wave of nerves before the afternoon meeting."
+  },
+  {
+    "timestamp": "2026-11-12T18:53:32+00:00",
+    "state": "calm",
+    "intensity": 5,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-13T04:40:40+00:00",
+    "state": "restlessness",
+    "intensity": 7,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-13T18:10:40+00:00",
+    "state": "guilt",
+    "intensity": 6,
+    "note": "Beat myself up for procrastinating on the report again."
+  },
+  {
+    "timestamp": "2026-11-14T06:59:17+00:00",
+    "state": "overwhelmed",
+    "intensity": 8,
+    "note": "Brain feels completely saturated after hours of screen time."
+  },
+  {
+    "timestamp": "2026-11-14T12:36:45+00:00",
+    "state": "grief",
+    "intensity": 8,
+    "note": "An old memory surfaced out of nowhere this afternoon."
+  },
+  {
+    "timestamp": "2026-11-14T15:39:00+00:00",
+    "state": "loneliness",
+    "intensity": 8,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-15T05:02:37+00:00",
+    "state": "anxiety",
+    "intensity": 7,
+    "note": "Mind racing a bit tonight, hard to switch off."
+  },
+  {
+    "timestamp": "2026-11-15T18:51:29+00:00",
+    "state": "hope",
+    "intensity": 5,
+    "note": "Woke up feeling like the heavy fog is starting to lift."
+  },
+  {
+    "timestamp": "2026-11-16T06:27:55+00:00",
+    "state": "overwhelmed",
+    "intensity": 7,
+    "note": "Carrying too much at once; need to drop something off the list."
+  },
+  {
+    "timestamp": "2026-11-16T12:32:09+00:00",
+    "state": "restlessness",
+    "intensity": 6,
+    "note": "Keep jumping between tasks without finishing one."
+  },
+  {
+    "timestamp": "2026-11-16T14:01:55+00:00",
+    "state": "calm",
+    "intensity": 4,
+    "note": "Finished my main task early and took an unhurried walk."
+  },
+  {
+    "timestamp": "2026-11-17T07:02:00+00:00",
+    "state": "hope",
+    "intensity": 5,
+    "note": "Made a realistic plan for next week and actually feel good about it."
+  },
+  {
+    "timestamp": "2026-11-17T12:04:09+00:00",
+    "state": "anxiety",
+    "intensity": 5,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-18T06:40:56+00:00",
+    "state": "calm",
+    "intensity": 4,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-18T16:07:34+00:00",
+    "state": "gratitude",
+    "intensity": 4,
+    "note": "Small kindness from a colleague made the whole afternoon lighter."
+  },
+  {
+    "timestamp": "2026-11-19T05:04:50+00:00",
+    "state": "restlessness",
+    "intensity": 6,
+    "note": "Unsettled feeling before Maghrib, went for fresh air."
+  },
+  {
+    "timestamp": "2026-11-19T13:31:40+00:00",
+    "state": "anxiety",
+    "intensity": 6,
+    "note": "Low-level worry humming in the background today."
+  },
+  {
+    "timestamp": "2026-11-20T04:09:47+00:00",
+    "state": "calm",
+    "intensity": 2,
+    "note": "Mind feels clear and unhurried for the first time in days."
+  },
+  {
+    "timestamp": "2026-11-21T07:23:11+00:00",
+    "state": "contentment",
+    "intensity": 4,
+    "note": "Cooked a simple meal, read a few pages, and felt enough."
+  },
+  {
+    "timestamp": "2026-11-21T11:59:54+00:00",
+    "state": "gratitude",
+    "intensity": 3,
+    "note": "Thankful for health, warm food, and a roof over my head."
+  },
+  {
+    "timestamp": "2026-11-22T06:51:32+00:00",
+    "state": "loneliness",
+    "intensity": 5,
+    "note": "Quiet apartment felt a little too quiet this evening."
+  },
+  {
+    "timestamp": "2026-11-22T18:20:19+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-23T04:10:10+00:00",
+    "state": "anxiety",
+    "intensity": 5,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-23T13:36:41+00:00",
+    "state": "hope",
+    "intensity": 4,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-23T18:38:06+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-24T04:38:03+00:00",
+    "state": "contentment",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-24T18:51:04+00:00",
+    "state": "gratitude",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-25T05:30:29+00:00",
+    "state": "restlessness",
+    "intensity": 5,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-25T12:43:35+00:00",
+    "state": "hope",
+    "intensity": 4,
+    "note": "Du'a felt especially sincere tonight; trusting what comes next."
+  },
+  {
+    "timestamp": "2026-11-26T07:51:24+00:00",
+    "state": "gratitude",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-26T17:49:59+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-27T07:57:08+00:00",
+    "state": "calm",
+    "intensity": 2,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-27T09:13:59+00:00",
+    "state": "contentment",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-28T07:44:26+00:00",
+    "state": "anxiety",
+    "intensity": 4,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-11-28T16:04:10+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": "Soft evening rain helped everything slow down."
+  },
+  {
+    "timestamp": "2026-11-29T04:56:40+00:00",
+    "state": "hope",
+    "intensity": 3,
+    "note": "Finally see a clear path through the rest of the semester."
+  },
+  {
+    "timestamp": "2026-11-29T10:03:25+00:00",
+    "state": "gratitude",
+    "intensity": 2,
+    "note": "Alhamdulillah for getting through a tough week intact."
+  },
+  {
+    "timestamp": "2026-11-30T06:50:20+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": "Quiet morning tea before anyone else was awake."
+  },
+  {
+    "timestamp": "2026-11-30T13:21:02+00:00",
+    "state": "contentment",
+    "intensity": 3,
+    "note": "At ease with moving at a slower, sustainable pace."
+  },
+  {
+    "timestamp": "2026-11-30T15:43:36+00:00",
+    "state": "gratitude",
+    "intensity": 2,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-12-01T05:49:02+00:00",
+    "state": "calm",
+    "intensity": 2,
+    "note": "Fajr prayer and ten minutes of stillness set a gentle tone."
+  },
+  {
+    "timestamp": "2026-12-01T18:21:10+00:00",
+    "state": "hope",
+    "intensity": 3,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-12-02T07:26:37+00:00",
+    "state": "restlessness",
+    "intensity": 4,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-12-02T16:49:24+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": "Finished my main task early and took an unhurried walk."
+  },
+  {
+    "timestamp": "2026-12-03T06:54:22+00:00",
+    "state": "gratitude",
+    "intensity": 2,
+    "note": "Appreciated how steady today felt compared to last month."
+  },
+  {
+    "timestamp": "2026-12-03T18:28:09+00:00",
+    "state": "contentment",
+    "intensity": 2,
+    "note": "Clean desk, finished work on time, peaceful evening."
+  },
+  {
+    "timestamp": "2026-12-04T04:26:56+00:00",
+    "state": "calm",
+    "intensity": 3,
+    "note": "Mind feels clear and unhurried for the first time in days."
+  },
+  {
+    "timestamp": "2026-12-04T10:41:03+00:00",
+    "state": "hope",
+    "intensity": 3,
+    "note": "Woke up feeling like the heavy fog is starting to lift."
+  },
+  {
+    "timestamp": "2026-12-05T05:21:35+00:00",
+    "state": "gratitude",
+    "intensity": 2,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-12-05T11:07:16+00:00",
+    "state": "contentment",
+    "intensity": 2,
+    "note": ""
+  },
+  {
+    "timestamp": "2026-12-05T17:15:21+00:00",
+    "state": "calm",
+    "intensity": 2,
+    "note": "Soft evening rain helped everything slow down."
+  }
+]

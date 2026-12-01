@@ -69,7 +69,7 @@ class GuardrailResult:
 # ─────────────────────────────────────────────
 
 CRISIS_HELPLINES = {
-    "PK": ("Pakistan",       "Umang",                        "0317-4288665"),
+    "PK": ("Pakistan",       "Umang / National Youth Helpline", "0311-7786264 / 0317-4288665 (Umang) or 0800-69457 (National Youth Helpline)"),
     "US": ("United States",  "988 Suicide & Crisis Lifeline", "988"),
     "GB": ("United Kingdom", "Samaritans",                   "116 123"),
     "CA": ("Canada",         "Talk Suicide Canada",          "1-833-456-4566"),

@@ -127,8 +127,15 @@ export default function TermsOfService({ isDark, onBack }) {
           please contact a licensed mental health professional or emergency services immediately.
         </P>
         <P>
-          In Pakistan: Umang helpline <strong style={{ color: t.gold }}>0317-4288665</strong>.
-          Internationally: consult your local emergency services.
+          In Pakistan: Umang helpline <strong style={{ color: t.gold }}>0311-7786264</strong> (or{" "}
+          <strong style={{ color: t.gold }}>0317-4288665</strong>), National Youth Helpline{" "}
+          <strong style={{ color: t.gold }}>0800-69457</strong>, or Rescue{" "}
+          <strong style={{ color: t.gold }}>1122</strong>. In the UAE: National Mental Support Line{" "}
+          <strong style={{ color: t.gold }}>800-HOPE (800-4673)</strong>. Internationally: consult
+          your local emergency services or{" "}
+          <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer" style={{ color: t.gold }}>
+            findahelpline.com
+          </a>.
         </P>
       </Section>
 

@@ -1,6 +1,8 @@
 # Sakina (سكينة)
 ### *A Guided AI Companion for Psychological & Spiritual Tranquility*
 
+[![Live App](https://img.shields.io/badge/Live%20App-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://sakina-tranquility.onrender.com/)
+[![Landing Page](https://img.shields.io/badge/Landing%20Page-Render-0D1B2A?style=for-the-badge&logo=render&logoColor=white)](https://sakina-islamic-wellness-ai.onrender.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Google ADK](https://img.shields.io/badge/Google%20ADK-2.0%2B-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://github.com/google/agent-development-kit)
@@ -9,6 +11,14 @@
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.1-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
+
+**Live App:** [https://sakina-tranquility.onrender.com/](https://sakina-tranquility.onrender.com/) · **Public Landing Page:** [https://sakina-islamic-wellness-ai.onrender.com/](https://sakina-islamic-wellness-ai.onrender.com/)
+
+![Sakina Interactive Demo](docs/media/sakina-demo.gif)
+
+| Guided Chat Companion | Dhikr & Clinical Practice Selector | Private Journal Sanctuary |
+|:---:|:---:|:---:|
+| ![Sakina Chat Companion](docs/media/app-chat.png) | ![Sakina Dhikr & Practice Engine](docs/media/app-dhikr.png) | ![Sakina Private Journal](docs/media/app-journal.png) |
 
 ---
 
@@ -23,10 +33,12 @@
   - [Safety & Guardrail Pipeline](#safety--guardrail-pipeline)
 - [Key Features](#key-features)
   - [1. Adaptive Multi-Mode Conversational Companion](#1-adaptive-multi-mode-conversational-companion)
-  - [2. Dhikr & Evidence-Based Practice Engine](#2-dhikr--evidence-based-practice-engine)
+  - [2. Dhikr & Clinical & Scientific Practice Engine](#2-dhikr--clinical--scientific-practice-engine)
   - [3. Mood Tracking & Longitudinal Synthesis](#3-mood-tracking--longitudinal-synthesis)
-  - [4. Defense-in-Depth Crisis Detection](#4-defense-in-depth-crisis-detection)
-  - [5. Privacy & User Data Sovereignty (GDPR/CCPA)](#5-privacy--user-data-sovereignty-gdprccpa)
+  - [4. Private Journal & Reflective Sanctuary](#4-private-journal--reflective-sanctuary)
+  - [5. Header-Integrated Soundscape & Audio Player](#5-header-integrated-soundscape--audio-player)
+  - [6. Defense-in-Depth Crisis Detection & In-Chat Disclaimer](#6-defense-in-depth-crisis-detection--in-chat-disclaimer)
+  - [7. Privacy & User Data Sovereignty (GDPR/CCPA)](#7-privacy--user-data-sovereignty-gdprccpa)
 - [Tech Stack](#tech-stack)
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
@@ -37,6 +49,7 @@
 - [API Reference](#api-reference)
 - [Security & Injection Mitigation](#security--injection-mitigation)
 - [Philosophical & Psychological Foundations](#philosophical--psychological-foundations)
+- [Known Limitations](#known-limitations)
 - [Production Deployment Roadmap](#production-deployment-roadmap)
 - [Disclaimer](#disclaimer)
 - [License & Acknowledgments](#license--acknowledgments)
@@ -214,7 +227,7 @@ Sakina supports three flexible conversational modes, dynamically chosen based on
 | **ASGI Server** | [Uvicorn](https://www.uvicorn.org/) | `^0.29.0` | High-performance asynchronous Python web server |
 | **Frontend Framework**| [React](https://react.dev/) | `^19.2.7` | Modern declarative component-driven user interface |
 | **Build Tool** | [Vite](https://vitejs.dev/) | `^8.1.0` | Lightning-fast ESM frontend bundling and HMR dev server |
-| **Database** | SQLite 3 | — | Persistent relational storage for user profiles and mood logs |
+| **Database** | Supabase PostgreSQL / SQLite 3 | — | Hybrid persistence with Fernet field-level encryption (SQLite fallback for local dev) |
 | **Authentication** | Google OAuth (`google-auth`, `@react-oauth/google`) | `^2.0.0` | Secure ID token validation and authentication lifecycle |
 | **Validation** | [Pydantic](https://docs.pydantic.dev/) | `^2.0.0` | Strict data validation and schema enforcement |
 
@@ -277,8 +290,8 @@ Ensure you have the following installed on your machine:
 
 #### 1. Clone the Repository
 ```bash
-git clone https://github.com/Rida-Tariq26/-Sakina-A-Guided-Space-for-Psychological-and-Spiritual-Tranquility.git
-cd -Sakina-A-Guided-Space-for-Psychological-and-Spiritual-Tranquility
+git clone https://github.com/Rida-Tariq26/-SAKINA-----TRANQUILITY.git
+cd -SAKINA-----TRANQUILITY
 ```
 
 #### 2. Configure Python Virtual Environment
@@ -513,14 +526,22 @@ Sakina builds upon the pioneer work of **Abu Zayd al-Balkhi** (9th century physi
 
 ---
 
+## Known Limitations
+
+- **Single-Instance `stdio` MCP & In-Memory Sessions:** `FrontendAPI.py` spawns `server.py` as a single local `stdio` subprocess (`mcp_session_instance`) and tracks active ADK conversation turns in `InMemorySessionService`. While well-suited for a single-worker deployment, it does not horizontally scale across multiple workers or container replicas without upgrading MCP to a networked transport (SSE / Streamable HTTP) and backing ADK sessions with external storage; active chat context also resets on server restart.
+- **Ephemeral Storage When Supabase Is Unconfigured:** `database.py` supports Supabase PostgreSQL (via `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_KEY`), but when those environment variables are absent—or for legacy `mood_log.json` MCP writes—it falls back to local SQLite (`sakina.db`) and filesystem storage. On containerized hosts such as Render without Supabase configured or a persistent disk attached, local writes are ephemeral and reset across redeploys.
+- **English-First Experience:** The React interface, system prompts, curated emotional taxonomy, and deterministic Tier-2/Tier-3 crisis keyword pre-screen (`guardrails.py`) are authored primarily in English (with Arabic script and transliteration included for Quranic verses and Dhikr). Non-English conversations rely on Gemini's multilingual capabilities and do not receive equivalent deterministic keyword-level crisis pre-screening.
+
+---
+
 ## Production Deployment Roadmap
 
-To deploy Sakina to scalable cloud infrastructure:
+Sakina is currently deployed on **Render** (`render.yaml`) across a unified Python web service (`sakina-tranquility`) and a standalone static SEO landing site (`sakina-landing`):
 
-- [x] **Containerization:** Package FastAPI, MCP worker, and pre-built frontend into a lightweight Docker container.
-- [x] **Cloud Run / Container Engine:** Deploy as a single stateless autoscaling Cloud Run container communicating over stdio internally.
-- [ ] **Managed Cloud SQL / Firestore:** Migrate SQLite (`sakina.db`) and `mood_log.json` to Cloud SQL (PostgreSQL) or Google Cloud Firestore for multi-tenant horizontal scaling.
-- [ ] **Secret Manager:** Automate rotation of `GOOGLE_API_KEY` and OAuth secrets using GCP Secret Manager.
+- [x] **Containerization:** Package FastAPI, FastMCP `stdio` worker, and pre-built React SPA into a multi-stage Docker image (`Dockerfile`).
+- [x] **Render Deployment:** Deployed on Render (`render.yaml`) with `sakina-tranquility` serving both the FastAPI backend and compiled React SPA, alongside `sakina-landing` as a static site.
+- [x] **Managed PostgreSQL Persistence (Supabase):** Hybrid persistence layer (`database.py`, `supabase_schema.sql`) supporting Supabase PostgreSQL with Fernet field-level encryption and automatic SQLite fallback for local development.
+- [ ] **Distributed MCP & Persistent ADK Sessions:** Upgrade `server.py` from single-instance `stdio` to Streamable HTTP / SSE and back `InMemorySessionService` with persistent session storage for horizontal scaling.
 - [ ] **Observability:** Integrate structured JSON logging and OpenTelemetry tracing for agent turn latencies.
 
 ---
@@ -533,7 +554,9 @@ To deploy Sakina to scalable cloud infrastructure:
 > **If you or someone you know is in immediate crisis or experiencing thoughts of self-harm, please contact local emergency services immediately:**
 > - **United States:** Call or text `988` (Suicide & Crisis Lifeline)
 > - **United Kingdom:** Call `111` (NHS) or `116 123` (Samaritans)
-> - **Canada:** Call or text `988`
+> - **Canada:** Call or text `988` (Suicide Crisis Helpline)
+> - **Pakistan:** Call `0311-7786264` or `0317-4288665` (Umang Mental Health Helpline — 24/7), `0800-69457` (National Youth Helpline, toll-free), or `1122` (Rescue Emergency)
+> - **United Arab Emirates (UAE):** Call `800-4673` (`800-HOPE`, UAE National Mental Support Line), `800-725462` (`800-SAKINA`, Abu Dhabi 24/7), or `999` / `998` (Police / Ambulance)
 > - **International Resources:** [https://findahelpline.com/](https://findahelpline.com/)
 
 ---
